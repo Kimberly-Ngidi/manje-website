@@ -1,0 +1,12 @@
+{% extends 'manje/base.html' %}
+{% block title %}Confirm delete — {{ series.title }} — Chapter {{ chapter.number }}{% endblock %}
+{% block content %}
+  <a class="back" href="{% url 'manje:series_detail' series.slug %}">← Back to {{ series.title }}</a>
+  <h1 class="page-title">Delete Chapter {{ chapter.number }}?</h1>
+  <p>Are you sure you want to permanently delete Chapter {{ chapter.number }} from "{{ series.title }}"? This action cannot be undone.</p>
+  <form method="post">
+    {% csrf_token %}
+    <button class="btn" type="submit">Yes, delete chapter</button>
+    <a class="btn secondary" href="{% url 'manje:chapter_reader' series.slug chapter.number %}">Cancel</a>
+  </form>
+{% endblock %}

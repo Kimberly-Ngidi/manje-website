@@ -1,0 +1,86 @@
+{% extends 'manje/base.html' %}
+{% load static %}
+
+{% block title %}Join Manje — Create Your Account{% endblock %}
+
+{% block content %}
+  <div class="auth-container">
+    <header class="auth-header">
+      {# Show a role-specific heading when available (reader/creator flows) #}
+      {% if selected_role == 'creator' %}
+        <h1 class="page-title">Sawbona! join manje as a creator</h1>
+        <p class="lead">Create and publish Stories, Books or Poems. Upload covers and chapters from your Creator dashboard.</p>
+      {% else %}
+        <h1 class="page-title">Sawbona! join manje as a reader</h1>
+        <p class="lead">Welcome to South Africa's storytelling community. Create your account and start exploring stories.</p>
+      {% endif %}
+    </header>
+
+    <form method="post" class="auth-form">
+      {% csrf_token %}
+      
+      {% if form.non_field_errors %}
+        <div class="form-errors">
+          {{ form.non_field_errors }}
+        </div>
+      {% endif %}
+
+      <div class="form-group">
+        <label for="{{ form.username.id_for_label }}" class="form-label">
+          Username
+        </label>
+        {{ form.username }}
+        {% if form.username.errors %}
+          <div class="field-error">{{ form.username.errors }}</div>
+        {% elif form.username.help_text %}
+          <div class="field-help">{{ form.username.help_text }}</div>
+        {% endif %}
+      </div>
+
+      <div class="form-group">
+        <label for="{{ form.email.id_for_label }}" class="form-label">
+          Email <span class="optional">(optional)</span>
+        </label>
+        {{ form.email }}
+        {% if form.email.errors %}
+          <div class="field-error">{{ form.email.errors }}</div>
+        {% elif form.email.help_text %}
+          <div class="field-help">{{ form.email.help_text }}</div>
+        {% endif %}
+      </div>
+
+      <div class="form-group">
+        <label for="{{ form.password.id_for_label }}" class="form-label">
+          Password
+        </label>
+        {{ form.password }}
+        {% if form.password.errors %}
+          <div class="field-error">{{ form.password.errors }}</div>
+        {% elif form.password.help_text %}
+          <div class="field-help">{{ form.password.help_text }}</div>
+        {% endif %}
+      </div>
+
+      <div class="form-group">
+        <label for="{{ form.password_confirm.id_for_label }}" class="form-label">
+          Confirm Password
+        </label>
+        {{ form.password_confirm }}
+        {% if form.password_confirm.errors %}
+          <div class="field-error">{{ form.password_confirm.errors }}</div>
+        {% endif %}
+      </div>
+
+      {# Button text reflects the chosen flow when present #}
+      {% if selected_role == 'creator' %}
+        <button class="btn btn-read btn-submit" type="submit">Join as Creator</button>
+      {% else %}
+        <button class="btn btn-read btn-submit" type="submit">Join as Reader</button>
+      {% endif %}
+    </form>
+
+    <div class="auth-footer">
+      <p class="muted">Already have an account? <a href="{% url 'login' %}">Login here</a></p>
+    </div>
+  </div>
+{% endblock %}

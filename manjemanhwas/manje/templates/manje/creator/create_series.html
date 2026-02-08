@@ -1,0 +1,28 @@
+{% extends 'manje/base.html' %}
+
+{% block title %}Create Series — LOKSHIN-manhwas{% endblock %}
+
+{% block content %}
+  <h1 class="page-title">Create series</h1>
+  {# Accept file uploads for cover_image - multipart required #}
+  <form method="post" enctype="multipart/form-data" class="auth-form">
+    {% csrf_token %}
+    <div class="form-group">
+      {{ form.title.label_tag }}
+      {{ form.title }}
+    </div>
+    <div class="form-group">
+      {{ form.description.label_tag }}
+      {{ form.description }}
+    </div>
+    <div class="form-group">
+      {{ form.content_type.label_tag }}
+      {{ form.content_type }}
+    </div>
+    <div class="form-group">
+      {{ form.cover_image.label_tag }}
+      {{ form.cover_image }}
+    </div>
+    <button class="btn" type="submit">Create</button>
+  </form>
+{% endblock %}

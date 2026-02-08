@@ -1,0 +1,73 @@
+{% extends 'manje/base.html' %}
+{% load static %}
+
+{% block title %}About Manje — Our Story{% endblock %}
+
+{% block content %}
+  <div class="about-page">
+    <!-- Hero Section -->
+    <section class="about-hero">
+      <div class="container">
+        <h1 class="about-title">About Manje</h1>
+        <p class="about-hero-text">A South African digital storytelling platform created to amplify local voices, original stories, and African-inspired narratives through visual storytelling.</p>
+      </div>
+    </section>
+
+    <!-- Main grid: content + sidebar for compact, professional layout -->
+    <section class="about-section">
+      <div class="container about-grid">
+        <div class="about-main">
+          <article class="about-card mission-card">
+            <h2 class="section-heading">Our Goal</h2>
+            <p class="about-text">Our goal is simple: to create a home where South African creators can publish, be seen, and be taken seriously.</p>
+            <p class="about-text">Inspired by global manhwa and webtoon platforms, Manje brings that experience home — rooted in our culture, our realities, our imagination, and our future.</p>
+            <p class="about-text highlight">This platform exists to tell stories that feel familiar, bold, emotional, and unapologetically African.</p>
+          </article>
+
+          <article class="about-card vision-card">
+            <h2 class="section-heading">Our Vision</h2>
+            <p class="about-text">To become a leading South African-based digital storytelling platform that empowers writers and creators to share authentic stories with the world.</p>
+            <p class="about-text">We believe African stories deserve the same polish, reach, and respect as global narratives — and Manje is built to make that happen.</p>
+          </article>
+
+          <article class="about-card why-card">
+            <h2 class="section-heading">Why Manje Exists</h2>
+            <p class="about-text">Many talented South African writers and storytellers struggle to find platforms that:</p>
+            <ul class="about-list">
+              <li>Take their work seriously</li>
+              <li>Represent their lived experiences</li>
+              <li>Feel modern, professional, and creator-focused</li>
+            </ul>
+            <p class="about-text">Manje was created to fill that gap.</p>
+            <p class="about-text highlight">This is more than a website — it's a growing creative space for writers, readers, and dreamers.</p>
+          </article>
+        </div>
+
+        <aside class="about-sidebar">
+          <div class="about-card founder-card">
+            <h3 class="section-heading">About the Founder</h3>
+            <p class="about-text">Manje was founded by <strong>Kimberly Mendy Ngidi</strong>, a 24-year-old Diploma in ICT Application Development student with a deep passion for writing, storytelling, and digital creation.</p>
+            <p class="about-text">Kimberly started Manje from scratch — combining her technical skills with her love for creating stories — to build a platform that reflects both creativity and structure.</p>
+            <p class="about-text">What began as a personal vision has grown into a serious project aimed at uplifting South African storytelling through technology.</p>
+            <p class="about-text highlight">Manje is built with care, intention, and long-term growth in mind.</p>
+          </div>
+
+          <div class="about-card contact-quick">
+            <h4 class="section-heading">Get Involved</h4>
+            <p class="about-text">Interested in contributing? Join the community, share your work, or reach out to collaborate.</p>
+            <div class="cta-buttons" style="margin-top:8px">
+              {% if user.is_authenticated %}
+                <a href="{% url 'manje:creator_dashboard' %}" class="btn btn-read">Creator Dashboard</a>
+              {% else %}
+                <a href="{% url 'manje:register' %}" class="btn btn-read">Join Manje</a>
+                <a href="{% url 'manje:series_list' %}" class="btn btn-ghost">Explore Stories</a>
+              {% endif %}
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    
+  </div>
+{% endblock %}

@@ -1,0 +1,28 @@
+{% extends 'manje/base.html' %}
+
+{% block title %}Edit Series — Manje{% endblock %}
+
+{% block content %}
+  <h1 class="page-title">Edit Series</h1>
+  <form method="post" enctype="multipart/form-data" class="auth-form">
+    {% csrf_token %}
+    <div class="form-group">
+      {{ form.title.label_tag }}
+      {{ form.title }}
+    </div>
+    <div class="form-group">
+      {{ form.description.label_tag }}
+      {{ form.description }}
+    </div>
+    <div class="form-group">
+      {{ form.content_type.label_tag }}
+      {{ form.content_type }}
+    </div>
+    <div class="form-group">
+      {{ form.cover_image.label_tag }}
+      {{ form.cover_image }}
+    </div>
+    <button class="btn" type="submit">Save</button>
+    <a class="btn" href="{% url 'manje:creator_dashboard' %}" style="margin-left:8px">Cancel</a>
+  </form>
+{% endblock %}

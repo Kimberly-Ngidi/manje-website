@@ -1,0 +1,88 @@
+{% extends 'manje/base.html' %}
+
+{% block title %}Creator Dashboard — Manje{% endblock %}
+
+{% block content %}
+  <h1 class="page-title">Creator Dashboard</h1>
+  <p class="lead muted">Welcome back, {{ profile.display_name|default:user.username }} — manage your stories below.</p>
+
+  <div class="card auth-form" style="display:flex;gap:16px;align-items:center;">
+    {% if profile.avatar %}
+      <img src="{{ profile.avatar.url }}" alt="avatar" style="width:96px;height:96px;border-radius:8px;object-fit:cover">
+    {% else %}
+      <div style="width:96px;height:96px;border-radius:8px;background:rgba(255,255,255,0.03);display:flex;align-items:center;justify-content:center;font-weight:700">{{ profile.display_name|default:user.username|first|upper }}</div>
+    {% endif %}
+    <div>
+      <div style="font-weight:800;font-size:1.05rem">{{ profile.display_name|default:user.username }}</div>
+      <div class="muted">Creator on Manje</div>
+      <div style="margin-top:8px;color:var(--muted)">Followers: <strong>{{ profile.followers_count }}</strong> · Published: <strong>{{ profile.published_stories_count }}</strong></div>
+    </div>
+    <div style="margin-left:auto">
+      <a class="btn" href="{% url 'manje:create_series' %}">Create new series</a>
+      <a class="btn" href="{% url 'manje:edit_profile' %}">Edit profile</a>
+    </div>
+  </div>
+
+  <section style="margin-top:18px">
+    <h2 style="margin-bottom:6px">Published Overview</h2>
+    <div class="card" style="padding:12px">
+      <table style="width:100%;border-collapse:collapse">
+        <thead>
+          <tr>
+            <th style="text-align:left;padding:8px 6px">Type</th>
+            <th style="text-align:left;padding:8px 6px">Count</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td style="padding:8px 6px">Poems</td>
+            <td style="padding:8px 6px">{{ poems_count }}</td>
+          </tr>
+          <tr>
+            <td style="padding:8px 6px">Books</td>
+            <td style="padding:8px 6px">{{ books_count }}</td>
+          </tr>
+          <tr>
+            <td style="padding:8px 6px">Stories</td>
+            <td style="padding:8px 6px">{{ stories_count }}</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 style="margin:18px 0 6px">My Published Works</h2>
+    {% if published %}
+      <div class="card" style="padding:12px">
+        <table style="width:100%;border-collapse:collapse">
+          <thead>
+            <tr>
+              <th style="text-align:left;padding:8px 6px">Title</th>
+              <th style="text-align:left;padding:8px 6px">Type</th>
+              <th style="text-align:left;padding:8px 6px">Chapters</th>
+              <th style="text-align:left;padding:8px 6px">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for s in published %}
+              <tr>
+                <td style="padding:8px 6px"><strong>{{ s.title }}</strong></td>
+                <td style="padding:8px 6px">{{ s.get_content_type_display }}</td>
+                <td style="padding:8px 6px">{{ s.chapters.count }}</td>
+                <td style="padding:8px 6px">
+                  <a class="btn secondary" href="{% url 'manje:create_chapter' s.pk %}">Add chapter</a>
+                  <a class="btn secondary" href="{% url 'manje:series_detail' s.slug %}">View</a>
+                  <a class="btn" href="{% url 'manje:edit_series' s.pk %}">Edit</a>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <div class="empty-state" style="padding:16px;border-radius:8px;margin-top:8px">
+        <p class="muted">You have not published anything yet.</p>
+        <a class="btn" href="{% url 'manje:create_series' %}">Create your first series</a>
+      </div>
+    {% endif %}
+  </section>
+{% endblock %}

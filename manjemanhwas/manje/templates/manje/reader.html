@@ -1,0 +1,56 @@
+{% extends 'manje/base.html' %}
+{% load static %}
+
+{% block title %}Reader — Browse Stories{% endblock %}
+
+{% block content %}
+  <header style="margin-bottom:32px">
+    <h1 class="page-title">Browse Stories</h1>
+    <p class="lead">Discover South African webtoons and digital narratives. Click any series to start reading in our immersive vertical reader.</p>
+  </header>
+
+  {% if series_list %}
+    <div class="grid">
+      {% for s, latest, reaction_counts, comment_count in series_list %}
+        <article class="card story-card">
+          {% with s.chapters.all|first as first_ch %}
+            {% with first_ch.pages.all|first as cover_page %}
+              {% if cover_page %}
+                <div class="story-cover" style="background-image:url('{{ cover_page.image.url }}')" aria-hidden="true"></div>
+              {% else %}
+                <div class="story-cover cover-placeholder" aria-hidden="true"></div>
+              {% endif %}
+            {% endwith %}
+          {% endwith %}
+          <div class="story-card-body">
+            <h2 class="story-card-title"><a href="{% url 'manje:series_detail' s.slug %}">{{ s.title }}</a></h2>
+            <p class="meta">by {{ s.author.get_username }} &middot; {{ s.chapters.count }} chapter{% if s.chapters.count|pluralize %}s{% endif %}</p>
+            <p class="meta">⭐ {{ s.average_rating|floatformat:1 }} · {{ s.rating_count }} ratings</p>
+            <p class="excerpt">{{ s.description|truncatewords:20 }}</p>
+            <div class="story-card-actions">
+              {% if latest %}
+                <a class="btn btn-read" href="{% url 'manje:chapter_reader' s.slug latest.number %}">Start Reading</a>
+                <a class="btn btn-ghost" href="{% url 'manje:series_detail' s.slug %}">View Details</a>
+              {% else %}
+                <a class="btn btn-read" href="{% url 'manje:series_detail' s.slug %}">View Series</a>
+              {% endif %}
+            </div>
+            <div class="muted" style="margin-top:8px">
+              ❤️ {{ reaction_counts.like }} · 😭 {{ reaction_counts.cry }} · 😡 {{ reaction_counts.angry }} · 😍 {{ reaction_counts.ship }} · 💬 {{ comment_count }}
+            </div>
+          </div>
+        </article>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="empty-state">
+      <h2>No stories available yet</h2>
+      <p>Creators can <a href="{% url 'manje:register' %}">register</a> and start uploading their webtoons.</p>
+      {% if not user.is_authenticated %}
+        <div style="margin-top:16px">
+          <a class="btn btn-cta" href="{% url 'manje:register' %}">Become a Creator</a>
+        </div>
+      {% endif %}
+    </div>
+  {% endif %}
+{% endblock %}

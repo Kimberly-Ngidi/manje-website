@@ -1,0 +1,162 @@
+{% extends 'manje/base.html' %}
+{% load static %}
+
+{% block title %}{{ series.title }} — Chapter {{ chapter.number }}{% endblock %}
+
+{% block body_class %} reader-page{% endblock %}
+
+{% block content %}
+  <nav class="reader-header" aria-label="Chapter navigation">
+    <div class="reader-header-inner">
+      <a class="back" href="{% url 'manje:series_detail' series.slug %}" aria-label="Back to {{ series.title }}">
+        <span aria-hidden="true">←</span> {{ series.title }}
+      </a>
+      <div class="chapter-info">
+        <span class="chapter-number">Chapter {{ chapter.number }}{% if chapter.title %}: {{ chapter.title }}{% endif %}</span>
+      </div>
+      <div class="chapter-nav-controls">
+        {% if prev_chapter %}
+          <a class="btn-nav btn-nav-prev" href="{% url 'manje:chapter_reader' series.slug prev_chapter.number %}" aria-label="Previous chapter">
+            <span aria-hidden="true">←</span> Prev
+          </a>
+        {% endif %}
+        {% if next_chapter %}
+          <a class="btn-nav btn-nav-next" href="{% url 'manje:chapter_reader' series.slug next_chapter.number %}" aria-label="Next chapter">
+            Next <span aria-hidden="true">→</span>
+          </a>
+        {% endif %}
+      </div>
+    </div>
+  </nav>
+
+  {% if user.is_authenticated and user.is_superuser %}
+    <div class="admin-actions" style="margin:12px 0;padding:0 24px">
+      <a class="btn secondary" href="{% url 'manje:chapter_delete' series.slug chapter.number %}">Delete chapter</a>
+    </div>
+  {% endif %}
+
+  {% if series.content_type == 'poem' %}
+    <article class="poem-reader" role="article" aria-label="Poem: Chapter {{ chapter.number }}">
+      {% if pages %}
+        {% for page in pages %}
+          <figure class="poem-page" style="text-align:center;margin:28px 0">
+            <img src="{{ page.image.url }}" alt="Illustration for {{ series.title }}" style="max-width:720px;width:100%;height:auto;display:block;margin:0 auto" loading="lazy">
+            {% if page.caption %}
+              <figcaption class="reader-caption">{{ page.caption }}</figcaption>
+            {% endif %}
+          </figure>
+        {% endfor %}
+      {% else %}
+        <div class="poem-text" style="padding:20px;line-height:1.6;font-size:1.125rem">
+          {{ series.description|linebreaksbr }}
+        </div>
+      {% endif %}
+    </article>
+  {% else %}
+    <div class="reader" role="article" aria-label="Chapter {{ chapter.number }}">
+      {% for page in pages %}
+        <figure class="reader-page-figure">
+          <img 
+            src="{{ page.image.url }}" 
+            alt="Page {{ page.order }} of {{ series.title }} Chapter {{ chapter.number }}" 
+            class="reader-image"
+            loading="lazy"
+          >
+          {% if page.caption %}
+            <figcaption class="reader-caption">{{ page.caption }}</figcaption>
+          {% endif %}
+        </figure>
+      {% empty %}
+        <div class="empty-state">
+          <p>No pages uploaded yet for this chapter.</p>
+        </div>
+      {% endfor %}
+    </div>
+  {% endif %}
+
+  <section class="comment-section" style="margin:18px 24px 0" aria-labelledby="reader-reactions-title">
+    <div class="reaction-bar" aria-label="Reactions">
+      <span class="reaction-title">{% if series.content_type == 'poem' %}Poem reactions{% else %}Reactions{% endif %}</span>
+      {% if user.is_authenticated %}
+        <div class="reaction-actions" data-action="{% url 'manje:react_series' series.slug %}" data-next="{{ request.path }}">
+          <span class="reaction-link" role="button" tabindex="0" data-reaction="like" aria-label="React like" onclick="handleReactionClick(event, this)">❤️ <em>{{ reaction_counts.like }}</em></span>
+          <span class="reaction-link" role="button" tabindex="0" data-reaction="cry" aria-label="React cry" onclick="handleReactionClick(event, this)">😭 <em>{{ reaction_counts.cry }}</em></span>
+          <span class="reaction-link" role="button" tabindex="0" data-reaction="angry" aria-label="React angry" onclick="handleReactionClick(event, this)">😡 <em>{{ reaction_counts.angry }}</em></span>
+          <span class="reaction-link" role="button" tabindex="0" data-reaction="ship" aria-label="React ship" onclick="handleReactionClick(event, this)">😍 <em>{{ reaction_counts.ship }}</em></span>
+        </div>
+      {% else %}
+        <div class="reaction-counts">❤️ {{ reaction_counts.like }} · 😭 {{ reaction_counts.cry }} · 😡 {{ reaction_counts.angry }} · 😍 {{ reaction_counts.ship }}</div>
+        <a class="reaction-login" href="{% url 'login' %}?next={% url 'manje:series_detail' series.slug %}">Log in to react</a>
+      {% endif %}
+    </div>
+
+    <header class="comment-header" style="margin-top:14px">
+      <div>
+        <h2 id="reader-comments-title" class="section-title">Comments</h2>
+        <p class="comment-sub">Share your thoughts and reactions.</p>
+      </div>
+    </header>
+    {% if user.is_authenticated %}
+      <form method="post" action="{% url 'manje:comment_series' series.slug %}" class="comment-composer">
+        {% csrf_token %}
+        <input type="hidden" name="next" value="{{ request.path }}">
+        <div class="comment-input">
+          <div class="comment-label">Add a comment</div>
+          <div class="comment-row">
+            <textarea id="reader-comment" name="comment" rows="3" placeholder="Write something kind, clever, or spicy..."></textarea>
+            <div class="comment-row-actions">
+              <button class="btn comment-submit" type="submit">Post</button>
+            </div>
+          </div>
+        </div>
+      </form>
+    {% else %}
+      <p class="muted">Log in to comment on this series.</p>
+    {% endif %}
+
+    {% if comments %}
+      <div class="comment-list">
+        {% for c in comments %}
+          <article class="comment-card">
+            <div class="comment-body">
+              <div class="comment-meta">
+                <strong>{{ c.user.get_username }}</strong>
+                <span class="comment-date">{{ c.created_at|date:"M j, Y" }}</span>
+              </div>
+              <div class="comment-text">{{ c.body|linebreaksbr }}</div>
+              <div class="comment-footer">
+                <button class="comment-action" type="button">❤️ Like</button>
+                <button class="comment-action" type="button">Reply</button>
+              </div>
+            </div>
+          </article>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="empty-state">
+        <p>No comments yet. Be the first to comment.</p>
+      </div>
+    {% endif %}
+  </section>
+
+  <nav class="reader-footer" aria-label="Chapter navigation">
+    <div class="reader-footer-inner">
+      {% if prev_chapter %}
+        <a class="btn btn-ghost" href="{% url 'manje:chapter_reader' series.slug prev_chapter.number %}">
+          <span aria-hidden="true">←</span> Previous Chapter
+        </a>
+      {% endif %}
+      <a class="btn btn-ghost" href="{% url 'manje:series_detail' series.slug %}">Series Overview</a>
+      {% if next_chapter %}
+        <a class="btn btn-read" href="{% url 'manje:chapter_reader' series.slug next_chapter.number %}">
+          Next Chapter <span aria-hidden="true">→</span>
+        </a>
+      {% endif %}
+    </div>
+  </nav>
+{% endblock %}
+
+{% block extra_scripts %}
+  <script src="{% static 'manje/js/secondary-nav.js' %}"></script>
+  <script src="{% static 'manje/js/reactions.js' %}"></script>
+{% endblock %}

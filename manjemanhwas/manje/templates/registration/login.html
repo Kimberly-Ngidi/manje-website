@@ -1,0 +1,70 @@
+{% extends 'manje/base.html' %}
+{% load static %}
+
+{% block title %}Sign In — Manje{% endblock %}
+
+{% block content %}
+  <div class="auth-container">
+    <header class="auth-header">
+      <h1 class="page-title">Sawbona! Sign In</h1>
+      <p class="lead">Welcome back to Manje. Sign in to continue your storytelling journey.</p>
+    </header>
+
+    <form method="post" class="auth-form">
+      {% csrf_token %}
+      
+      {% if form.non_field_errors %}
+        <div class="form-errors">
+          {{ form.non_field_errors }}
+        </div>
+      {% endif %}
+
+      {% if form.errors %}
+        <div class="form-errors">
+          <p>Please correct the errors below.</p>
+        </div>
+      {% endif %}
+
+      <div class="form-group">
+        <label for="id_username" class="form-label">
+          Username
+        </label>
+        <input 
+          type="text" 
+          name="username" 
+          id="id_username" 
+          class="form-input"
+          placeholder="Enter your username"
+          required
+          autofocus
+        >
+        {% if form.username.errors %}
+          <div class="field-error">{{ form.username.errors }}</div>
+        {% endif %}
+      </div>
+
+      <div class="form-group">
+        <label for="id_password" class="form-label">
+          Password
+        </label>
+        <input 
+          type="password" 
+          name="password" 
+          id="id_password" 
+          class="form-input"
+          placeholder="Enter your password"
+          required
+        >
+        {% if form.password.errors %}
+          <div class="field-error">{{ form.password.errors }}</div>
+        {% endif %}
+      </div>
+
+      <button class="btn btn-read btn-submit" type="submit">Sign In</button>
+    </form>
+
+    <div class="auth-footer">
+      <p class="muted">Don't have an account? <a href="{% url 'manje:register' %}">Join Manje</a></p>
+    </div>
+  </div>
+{% endblock %}

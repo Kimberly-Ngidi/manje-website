@@ -1,0 +1,148 @@
+{% load static content_tags %}
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="description" content="{% block meta_description %}Manje — South Africa's premier webtoon and digital storytelling platform. Discover Afro-modern stories, vertical reading, and support local creators.{% endblock %}">
+    <title>{% block title %}Manje — South African Webtoons & Digital Stories{% endblock %}</title>
+    <link rel="stylesheet" href="{% static 'manje/css/softgirl.css' %}">
+    {% block extra_head %}{% endblock %}
+  </head>
+  <body{% block body_class %}{% endblock %}>
+    <a href="#main-content" class="skip-link">Skip to main content</a>
+    
+    <header class="site-header" role="banner">
+      <div class="container">
+        <a class="brand" href="{% url 'manje:series_list' %}" aria-label="Manje — Home">
+          Manje
+          <span>South African Stories</span>
+        </a>
+        <nav class="main-nav" role="navigation" aria-label="Main navigation">
+          {# Make primary nav items match the pill CTA style the user likes #}
+          <a href="{% url 'manje:series_list' %}" class="nav-cta nav-join">Home</a>
+          <a href="{% url 'manje:about' %}" class="nav-cta nav-join">About Us</a>
+          {# Contact page link placed next to About Us and styled as a transparent CTA like the join buttons #}
+          <a href="{% url 'manje:contact' %}" class="nav-cta nav-join nav-contact">Contact Us</a>
+
+          {% if user.is_authenticated %}
+            {% load role_tags %}
+            {% if user|has_role:'creator' %}
+              <a href="{% url 'manje:creator_dashboard' %}" class="nav-cta">Creator Dashboard</a>
+            {% endif %}
+            <form method="post" action="{% url 'logout' %}" class="logout-form" style="display:inline">
+              {% csrf_token %}
+              <button type="submit" class="nav-cta nav-logout-btn" aria-label="Logout">Logout</button>
+            </form>
+          {% else %}
+            {% url 'manje:series_list' as series_url %}
+            {% url 'manje:register_reader' as reader_reg %}
+            {% url 'manje:register_creator' as creator_reg %}
+
+            <a href="{{ reader_reg }}" class="nav-cta nav-join {% if request.path == reader_reg %}nav-join-active{% endif %}">Join as Reader</a>
+            <a href="{{ creator_reg }}" class="nav-cta nav-join {% if request.path == creator_reg %}nav-join-active{% endif %}">Join as Creator</a>
+
+            <a href="{% url 'login' %}" class="nav-cta nav-login">Login</a>
+          {% endif %}
+        </nav>
+      </div>
+    </header>
+
+    <!-- Secondary navigation panel (inserted below main header).
+      Visible on all pages except About and Contact to avoid visual clutter. -->
+    {% if request.resolver_match and request.resolver_match.url_name != 'about' and request.resolver_match.url_name != 'contact' and request.resolver_match.url_name != 'register' and request.resolver_match.url_name != 'register_reader' and request.resolver_match.url_name != 'register_creator' and request.resolver_match.url_name != 'login' and request.resolver_match.url_name != 'creator' %}
+    <nav class="secondary-nav" aria-label="Secondary navigation">
+      <div class="container secondary-nav-inner">
+        <ul class="sec-nav-list" role="menubar" aria-label="Categories">
+          <li class="sec-nav-item dropdown" role="none">
+            <button class="sec-nav-btn" aria-haspopup="true" aria-expanded="false" role="menuitem">Romance <span class="sec-caret" aria-hidden="true">▾</span></button>
+            <div class="dropdown-panel" role="menu" aria-hidden="true">
+              <a class="dropdown-item" href="{% url 'manje:series_list' %}?genre=romance">All Romance</a>
+              <a class="dropdown-item" href="#">Campus Romance</a>
+              <a class="dropdown-item" href="#">Slice of Life Romance</a>
+            </div>
+          </li>
+
+          <li class="sec-nav-item dropdown" role="none">
+            <button class="sec-nav-btn" aria-haspopup="true" aria-expanded="false" role="menuitem">Fantasy <span class="sec-caret" aria-hidden="true">▾</span></button>
+            <div class="dropdown-panel" role="menu" aria-hidden="true">
+              <a class="dropdown-item" href="{% url 'manje:series_list' %}?genre=fantasy">All Fantasy</a>
+              <a class="dropdown-item" href="#">Afro-Fantasy</a>
+              <a class="dropdown-item" href="#">Urban Fantasy</a>
+            </div>
+          </li>
+
+          <li class="sec-nav-item dropdown" role="none">
+            <button class="sec-nav-btn" aria-haspopup="true" aria-expanded="false" role="menuitem">Action <span class="sec-caret" aria-hidden="true">▾</span></button>
+            <div class="dropdown-panel" role="menu" aria-hidden="true">
+              <a class="dropdown-item" href="{% url 'manje:series_list' %}?genre=action">All Action</a>
+              <a class="dropdown-item" href="#">Adventure</a>
+              <a class="dropdown-item" href="#">Combat</a>
+            </div>
+          </li>
+
+          <li class="sec-nav-item dropdown" role="none">
+            <button class="sec-nav-btn" aria-haspopup="true" aria-expanded="false" role="menuitem">Poems <span class="sec-caret" aria-hidden="true">▾</span></button>
+            <div class="dropdown-panel" role="menu" aria-hidden="true">
+              <a class="dropdown-item" href="{% url 'manje:series_list' %}?content_type=poem">All Poems</a>
+              {% load content_tags %}
+              {% get_poem_series 6 as poem_series %}
+              {% for ps in poem_series %}
+                <a class="dropdown-item" href="{% url 'manje:series_detail' ps.slug %}">{{ ps.title }}</a>
+              {% empty %}
+                <a class="dropdown-item" href="#">No poems yet</a>
+              {% endfor %}
+            </div>
+          </li>
+
+          <li class="sec-nav-item dropdown" role="none">
+            <button class="sec-nav-btn" aria-haspopup="true" aria-expanded="false" role="menuitem">Short Stories <span class="sec-caret" aria-hidden="true">▾</span></button>
+            <div class="dropdown-panel" role="menu" aria-hidden="true">
+              <a class="dropdown-item" href="{% url 'manje:series_list' %}?genre=short-stories">All Short Stories</a>
+              <a class="dropdown-item" href="#">Flash Fiction</a>
+              <a class="dropdown-item" href="#">Short Books</a>
+            </div>
+          </li>
+
+          <li class="sec-nav-item dropdown" role="none">
+            <button class="sec-nav-btn" aria-haspopup="true" aria-expanded="false" role="menuitem">Home <span class="sec-caret" aria-hidden="true">▾</span></button>
+            <div class="dropdown-panel" role="menu" aria-hidden="true">
+              <a class="dropdown-item" href="{% url 'manje:series_list' %}?section=home">Home Content</a>
+              <a class="dropdown-item" href="#">Community Picks</a>
+            </div>
+          </li>
+
+          <li class="sec-nav-item dropdown" role="none">
+            <button class="sec-nav-btn" aria-haspopup="true" aria-expanded="false" role="menuitem">More <span class="sec-caret" aria-hidden="true">▾</span></button>
+            <div class="dropdown-panel" role="menu" aria-hidden="true">
+              <a class="dropdown-item" href="#">Custom Placeholder 1</a>
+              <a class="dropdown-item" href="#">Custom Placeholder 2</a>
+            </div>
+          </li>
+        </ul>
+      </div>
+  </nav>
+  {% endif %}
+
+    <main id="main-content" class="container" role="main">
+      {% if messages %}
+        <div class="flash-messages" role="status" aria-live="polite">
+          {% for message in messages %}
+            <div class="msg {{ message.tags }}" role="alert">{{ message }}</div>
+          {% endfor %}
+        </div>
+      {% endif %}
+      {% block content %}{% endblock %}
+    </main>
+
+    <footer class="site-footer" role="contentinfo">
+      <div class="container">
+        <p>© {% now "Y" %} Manje — South African storytelling platform</p>
+        <p class="muted" style="margin-top:4px;font-size:0.85rem">Proudly supporting local creators and Afro-modern narratives</p>
+      </div>
+    </footer>
+    {% block extra_scripts %}
+      <script src="{% static 'manje/js/secondary-nav.js' %}"></script>
+    {% endblock %}
+  </body>
+</html>

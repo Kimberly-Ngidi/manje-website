@@ -1,0 +1,159 @@
+{% extends 'manje/base.html' %}
+{% load static %}
+
+{% block title %}Series — Manje{% endblock %}
+
+{% block content %}
+  {# Cinematic hero introducing Manje as South Africa's storytelling platform #}
+  <section class="hero" aria-labelledby="hero-title">
+    <div class="container hero-inner">
+      <div class="hero-text">
+        <h1 class="hero-title" id="hero-title">Manje — Where South African Stories Come Alive</h1>
+        <p class="hero-sub">Discover webtoons and digital narratives rooted in our culture. Township life, Afro-fantasy, campus romance, and stories that reflect who we are. Vertical reading, immersive panels, creators you can follow.</p>
+        <div class="hero-ctas">
+          <a class="btn btn-primary" href="#featured-motion">Explore Stories</a>
+          <a class="btn btn-ghost" href="{% url 'manje:reader' %}">Start Reading</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  {% if live_activity %}
+    <section class="live-activity" aria-live="polite">
+      <div class="container">
+        <div class="live-activity-inner">
+          <span class="live-label">Live Activity</span>
+          <span class="live-text" id="live-activity-text">{{ live_activity.0 }}</span>
+        </div>
+        <div class="community-counts">
+          <span>❤️ {{ total_reactions }} reactions</span>
+          <span>💬 {{ total_comments }} comments</span>
+        </div>
+        {{ live_activity|json_script:"live-activity-data" }}
+      </div>
+    </section>
+  {% endif %}
+
+  {% if series_list %}
+    {% with series_list.0 as featured %}
+      <section class="section" aria-labelledby="start-here-title">
+        <div class="container">
+          <header style="display:flex;align-items:center;gap:12px;">
+            <div class="card-icon small">🧭</div>
+            <div>
+              <h2 class="section-title" id="start-here-title">Start here</h2>
+              <p class="section-sub">If you're new, begin with this story.</p>
+            </div>
+          </header>
+          <div class="start-here-card">
+            <div>
+              <strong>{{ featured.title }}</strong>
+              <p class="muted">{{ featured.description|truncatewords:22 }}</p>
+            </div>
+            {% with featured.chapters.all|first as first_chapter %}
+              {% if first_chapter %}
+                <a class="btn btn-read" href="{% url 'manje:chapter_reader' featured.slug first_chapter.number %}">Read first chapter</a>
+              {% else %}
+                <a class="btn btn-read" href="{% url 'manje:series_detail' featured.slug %}">View series</a>
+              {% endif %}
+            {% endwith %}
+          </div>
+        </div>
+      </section>
+    {% endwith %}
+  {% endif %}
+
+  {% if continue_series and continue_chapter %}
+    <section class="section" aria-labelledby="continue-title">
+      <div class="container">
+        <header style="display:flex;align-items:center;gap:12px;">
+          <div class="card-icon small">▶️</div>
+          <div>
+            <h2 class="section-title" id="continue-title">Continue Reading</h2>
+            <p class="section-sub">Pick up right where you left off.</p>
+          </div>
+        </header>
+        <div class="continue-card">
+          <div>
+            <strong>{{ continue_series.title }}</strong>
+            <div class="muted">Chapter {{ continue_chapter.number }}{% if continue_chapter.title %}: {{ continue_chapter.title }}{% endif %}</div>
+          </div>
+          <a class="btn btn-read" href="{% url 'manje:chapter_reader' continue_series.slug continue_chapter.number %}">Resume</a>
+        </div>
+      </div>
+    </section>
+  {% endif %}
+
+  <!-- ===== Scroll journey sections ===== -->
+  <section id="featured-motion" class="section reveal" aria-labelledby="featured-title">
+    <div class="container">
+      <header style="display:flex;align-items:center;gap:12px;">
+        <div class="card-icon small">📚</div>
+        <div>
+          <h2 class="section-title" id="featured-title">Popular Stories</h2>
+          <p class="section-sub">The stories readers are loving right now.</p>
+        </div>
+      </header>
+
+      <div class="motion-row" role="list">
+        {% if series_list %}
+          {% for s in series_list|slice:":12" %}
+            <article class="motion-card" role="listitem">
+              <div class="motion-cover">
+                {% if s.cover_image %}
+                  <div class="cover-img" style="background-image:url('{{ s.cover_image.url }}')" aria-hidden="true"></div>
+                {% else %}
+                  {% with s.chapters.all|first as c %}
+                    {% with c.pages.all|first as p %}
+                      {% if p %}
+                        <div class="cover-img" style="background-image:url('{{ p.image.url }}')" aria-hidden="true"></div>
+                      {% else %}
+                        <div class="cover-img cover-placeholder" aria-hidden="true"></div>
+                      {% endif %}
+                    {% endwith %}
+                  {% endwith %}
+                {% endif %}
+              </div>
+              <div class="motion-body">
+                <h4 class="motion-title"><a href="{% url 'manje:series_detail' s.slug %}">{{ s.title }}</a></h4>
+                <div class="motion-meta">
+                  <span class="badge">{% for c in s.categories.all|slice:":2" %}{{ c.name }}{% if not forloop.last %}, {% endif %}{% endfor %}</span>
+                  <span class="rating" aria-label="rating">⭐ {{ s.average_rating|floatformat:1 }}</span>
+                </div>
+                <div class="motion-engagement" aria-label="engagement">
+                  <span>❤️ {{ s.reaction_total }}</span>
+                  <span>💬 {{ s.comment_total }}</span>
+                </div>
+              </div>
+            </article>
+          {% endfor %}
+        {% else %}
+          <div class="empty-note">No featured stories yet — create one in the Creator Dashboard.</div>
+        {% endif %}
+      </div>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="mood-title">
+    <div class="container">
+      <header style="display:flex;align-items:center;gap:12px;">
+        <div class="card-icon small">🎭</div>
+        <div>
+          <h2 class="section-title" id="mood-title">Read by Mood</h2>
+          <p class="section-sub">Choose a vibe and dive in.</p>
+        </div>
+      </header>
+      <div class="mood-row" role="list">
+        <a class="mood-pill" href="{% url 'manje:series_list' %}?mood=heartbreak">😭 Heartbreak</a>
+        <a class="mood-pill" href="{% url 'manje:series_list' %}?mood=power">🔥 Power</a>
+        <a class="mood-pill" href="{% url 'manje:series_list' %}?mood=late-night">🌙 Late-night reads</a>
+        <a class="mood-pill" href="{% url 'manje:series_list' %}?mood=soft-love">💖 Soft love</a>
+      </div>
+    </div>
+  </section>
+
+  {% block extra_scripts %}
+    <script src="{% static 'manje/js/homepage.js' %}"></script>
+    <script src="{% static 'manje/js/home-activity.js' %}"></script>
+  {% endblock %}
+{% endblock %}
